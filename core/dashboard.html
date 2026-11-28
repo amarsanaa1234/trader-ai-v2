@@ -81,16 +81,29 @@
   @media (max-width: 600px) { .modal { align-items: flex-end; padding: 0; }
     .sheet { border-radius: 14px 14px 0 0; max-height: 88vh; } }
   tr.click { cursor: pointer; }
-  .pc-box { height: 320px; margin-top: 10px; }
-  .pc-tfs { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  #modal .pc-tfs button { border: 1px solid var(--line) !important; background: transparent !important;
-                   background-image: none !important; color: var(--muted) !important; border-radius: 8px; box-shadow: none !important;
-                   padding: 3px 10px; cursor: pointer; font: inherit; font-size: 12.5px; }
-  #modal .pc-tfs button.on { border-color: var(--accent) !important; background: var(--accent) !important; color: #fff !important; }
-  .pc-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 12.5px; }
+  .sheet.wide { width: min(1000px, 100%); }
+  .pc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 4px 36px 0 0; }
+  .pc-wrap { position: relative; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+             background: var(--card); }
+  .pc-box { height: 460px; }
+  .pc-ohlc { position: absolute; left: 10px; top: 8px; z-index: 3; font-size: 12px; font-variant-numeric: tabular-nums;
+             color: var(--muted); pointer-events: none; display: flex; gap: 10px; flex-wrap: wrap; }
+  .pc-ohlc b { color: var(--text); font-weight: 600; }
+  .pc-tfs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--card2, var(--bg));
+            border: 1px solid var(--line); }
+  #modal .pc-tfs button { border: 0 !important; background: transparent !important; background-image: none !important;
+                   color: var(--muted) !important; border-radius: 7px !important; box-shadow: none !important; margin: 0 !important;
+                   padding: 4px 12px !important; cursor: pointer; font: inherit; font-size: 12.5px !important; font-weight: 600; }
+  #modal .pc-tfs button.on { background: var(--card) !important; color: var(--text) !important;
+                   box-shadow: 0 1px 3px rgba(0,0,0,.15) !important; }
+  .pc-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; }
+  .pc-legend span { padding: 4px 10px; border-radius: 999px; background: var(--card2, var(--bg)); border: 1px solid var(--line);
+                    font-variant-numeric: tabular-nums; }
+  .pc-legend b { margin-left: 4px; font-weight: 600; }
+  .pc-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .pc-btn { border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 8px;
             padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; margin-top: 6px; }
-  @media (max-width: 600px) { .pc-box { height: 280px; } }
+  @media (max-width: 600px) { .pc-box { height: 340px; } .pc-ohlc { font-size: 11px; gap: 6px; } }
   tr.click:hover td { background: var(--bg); }
   td.wrap2 { white-space: normal; min-width: 130px; }
   .bar.mini { height: 4px; width: 70px; margin: 3px 0; }
@@ -207,7 +220,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&l
 // ---- popup (modal): "?" buttons and clickable rows ----
 const DETAIL = {};
 function openModal(html) { $("modal-body").innerHTML = html; $("modal").hidden = false; document.body.style.overflow = "hidden"; }
-function closeModal() { $("modal").hidden = true; document.body.style.overflow = ""; if (typeof dropChart === "function") dropChart(); }
+function closeModal() { $("modal").hidden = true; document.body.style.overflow = "";
+  const sh = $("modal-body").closest(".sheet"); if (sh) sh.classList.remove("wide"); if (typeof dropChart === "function") dropChart(); }
 document.addEventListener("click", (e) => {
   const q = e.target.closest(".q");
   if (q) { openModal($(q.dataset.help).innerHTML); return; }
@@ -239,9 +253,11 @@ async function showChart(t, tf) {
   const side = t.side === "long" || t.side === 1 ? 1 : -1;
   if (!tf) {
     dropChart();
-    openModal(`<h3>📈 ${esc(coin(t.symbol))} ${side === 1 ? "LONG 📈" : "SHORT 📉"}${t.title ? " · " + esc(t.title) : ""}</h3>
-      <div class="pc-tfs" id="pc-tfs"></div><div class="pc-box" id="pc-box"><div class="empty">Ачаалж байна…</div></div>
+    openModal(`<div class="pc-head"><h3 style="margin:0">${esc(coin(t.symbol))} ${side === 1 ? "LONG 📈" : "SHORT 📉"}${t.title ? " · " + esc(t.title) : ""}</h3>
+      <div class="pc-tfs" id="pc-tfs"></div></div>
+      <div class="pc-wrap"><div class="pc-ohlc" id="pc-ohlc"></div><div class="pc-box" id="pc-box"><div class="empty" style="padding:16px">Ачаалж байна…</div></div></div>
       <div class="pc-legend" id="pc-legend"></div>`);
+    const sh = $("modal-body").closest(".sheet"); if (sh) sh.classList.add("wide");
   }
   let d;
   try {
@@ -266,15 +282,30 @@ async function showChart(t, tf) {
   const T = (ms) => Math.floor(ms / 1000) + shift;
   dropChart();
   $("pc-box").innerHTML = "";
+  const alpha = (hex, a) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex); if (!m) return hex;
+    const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const text = v("--text") || "#ddd", font = getComputedStyle(document.body).fontFamily;
   pcChart = LightweightCharts.createChart($("pc-box"), {
-    autoSize: true, layout: {background: {type: "solid", color: "transparent"}, textColor: muted},
-    grid: {vertLines: {color: line}, horzLines: {color: line}}, rightPriceScale: {borderColor: line},
-    timeScale: {borderColor: line, timeVisible: true, secondsVisible: false},
-    crosshair: {mode: LightweightCharts.CrosshairMode.Normal},
+    autoSize: true, layout: {background: {type: "solid", color: "transparent"}, textColor: muted, fontFamily: font, fontSize: 11},
+    grid: {vertLines: {visible: false}, horzLines: {color: alpha(line, .6)}},
+    rightPriceScale: {borderVisible: false, scaleMargins: {top: .12, bottom: .08}},
+    timeScale: {borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: 9},
+    crosshair: {mode: LightweightCharts.CrosshairMode.Normal,
+      vertLine: {color: alpha(muted, .6), style: 3, labelBackgroundColor: accent},
+      horzLine: {color: alpha(muted, .6), style: 3, labelBackgroundColor: accent}},
+    watermark: {visible: true, text: `${coin(t.symbol)} · ${TFN[d.tf] || d.tf}`, fontSize: 40, fontStyle: "600",
+                color: alpha(muted, .12)},
   });
   const digits = pxDigits(t.entry || d.candles[d.candles.length - 1][4]);
-  const series = pcChart.addCandlestickSeries({upColor: up, downColor: down, borderVisible: false,
-    wickUpColor: up, wickDownColor: down, priceLineVisible: false, priceFormat: {type: "price", precision: digits, minMove: Math.pow(10, -digits)}});
+  const pf = {type: "price", precision: digits, minMove: Math.pow(10, -digits)};
+  // risk (entry -> SL) and reward (entry -> TP) zones over the trade's candles, like TradingView's position tool
+  const zone = (color) => pcChart.addBaselineSeries({baseValue: {type: "price", price: t.entry},
+    topFillColor1: alpha(color, .18), topFillColor2: alpha(color, .18), bottomFillColor1: alpha(color, .18), bottomFillColor2: alpha(color, .18),
+    topLineColor: "rgba(0,0,0,0)", bottomLineColor: "rgba(0,0,0,0)", lineWidth: 1, priceLineVisible: false,
+    lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: pf, autoscaleInfoProvider: () => null});
+  const zoneTp = t.entry && t.tp ? zone(up) : null, zoneSl = t.entry && (t.stop0 || t.stop) ? zone(down) : null;
+  const series = pcChart.addCandlestickSeries({upColor: up, downColor: down, borderUpColor: up, borderDownColor: down,
+    wickUpColor: up, wickDownColor: down, priceLineVisible: false, priceFormat: pf});
   series.setData(d.candles.map(c => ({time: T(c[0]), open: c[1], high: c[2], low: c[3], close: c[4]})));
   const keep = [t.entry, t.stop, t.tp, t.exit].filter(x => x);   // keep every line inside the price scale
   series.applyOptions({autoscaleInfoProvider: (orig) => {
@@ -300,21 +331,37 @@ async function showChart(t, tf) {
   const iE = t.entry_ts ? snapI(t.entry_ts) : -1, iX = t.exit_ts ? snapI(t.exit_ts) : -1;
   const marks = [];
   if (iE >= 0) marks.push({time: T(d.candles[iE][0]), position: side === 1 ? "belowBar" : "aboveBar", color: accent,
-                           shape: side === 1 ? "arrowUp" : "arrowDown"});
-  if (iX >= 0) marks.push({time: T(d.candles[iX][0]), position: side === 1 ? "aboveBar" : "belowBar", color: muted,
-                           shape: "circle"});
+                           shape: side === 1 ? "arrowUp" : "arrowDown", text: "Орсон"});
+  if (iX >= 0) marks.push({time: T(d.candles[iX][0]), position: side === 1 ? "aboveBar" : "belowBar", color: text,
+                           shape: "circle", text: "Гарсан"});
   if (marks.length) series.setMarkers(marks.sort((a, b) => a.time - b.time));
+  if (iE >= 0) {
+    const zEnd = iX >= 0 ? iX : d.candles.length - 1, span = d.candles.slice(iE, zEnd + 1).map(c => T(c[0]));
+    if (zoneTp) zoneTp.setData(span.map(time => ({time, value: t.tp})));
+    if (zoneSl) zoneSl.setData(span.map(time => ({time, value: t.stop0 || t.stop})));
+  }
+  // O H L C of the candle under the cursor (the last one otherwise)
+  const ohlc = (c) => { if (!c || !$("pc-ohlc")) return;
+    const ch = c.open ? (c.close / c.open - 1) * 100 : 0, f = (x) => Number(x).toFixed(digits);
+    $("pc-ohlc").innerHTML = `<span>O <b>${f(c.open)}</b></span><span>H <b>${f(c.high)}</b></span><span>L <b>${f(c.low)}</b></span>` +
+      `<span>C <b>${f(c.close)}</b></span><span style="color:${ch >= 0 ? up : down}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span>`; };
+  const lb = d.candles[d.candles.length - 1], lastObj = {open: lb[1], high: lb[2], low: lb[3], close: lb[4]};
+  ohlc(lastObj);
+  pcChart.subscribeCrosshairMove((p) => ohlc((p && p.seriesData && p.seriesData.get(series)) || lastObj));
   pcChart.timeScale().fitContent();
   if (iE >= 0) {   // zoom to the trade: a bit before the entry up to the exit (or now)
     const end = iX >= 0 ? iX : d.candles.length - 1;
-    pcChart.timeScale().setVisibleLogicalRange({from: Math.max(0, iE - 30), to: Math.max(end, iE) + 10});
+    const back = innerWidth < 600 ? 12 : 30, ahead = innerWidth < 600 ? 4 : 10;
+    pcChart.timeScale().setVisibleLogicalRange({from: Math.max(0, iE - back), to: Math.max(end, iE) + ahead});
   }
   const last = d.candles[d.candles.length - 1][4];
-  $("pc-legend").innerHTML = [t.entry ? `<span style="color:${accent}">${side === 1 ? "▲" : "▼"} Орсон ${fmtp(t.entry)}</span>` : "",
-    t.stop ? `<span style="color:${warn}">━ SL ${fmtp(t.stop)}${rOf(t.stop)}</span>` : "",
-    t.tp ? `<span style="color:${up}">━ TP ${fmtp(t.tp)}${rOf(t.tp)}</span>` : "",
-    t.exit ? `<span class="sub">● Гарсан ${fmtp(t.exit)}${rOf(t.exit)}</span>`
-           : `<span class="sub">Одоо ${fmtp(last)}${rOf(last)}</span>`].join("");
+  const dot = (c) => `<i style="background:${c}"></i>`;
+  const rTag = (px) => { const r = rOf(px); return r ? `<b class="${r.includes("-") ? "down" : "up"}">${r}</b>` : ""; };
+  $("pc-legend").innerHTML = [t.entry ? `<span>${dot(accent)}Орсон ${fmtp(t.entry)}</span>` : "",
+    t.stop ? `<span>${dot(warn)}SL ${fmtp(t.stop)}${rTag(t.stop)}</span>` : "",
+    t.tp ? `<span>${dot(up)}TP ${fmtp(t.tp)}${rTag(t.tp)}</span>` : "",
+    t.exit ? `<span>${dot(text)}Гарсан ${fmtp(t.exit)}${rTag(t.exit)}</span>`
+           : `<span>${dot(muted)}Одоо ${fmtp(last)}${rTag(last)}</span>`].join("");
 }
 
 // ---- economic calendar ----
