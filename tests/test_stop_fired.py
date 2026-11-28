@@ -45,3 +45,25 @@ def test_real_half_profit_still_reported(monkeypatch):
     me, closed, updates, placed = fake(76.0, has_stop=True)
     Trader.reconcile(me, {"SOL/USDT:USDT": {"side": -1, "qty": 3.53, "entry": 79.34}})
     assert updates == [{"partial_done": 1}] and closed == []
+
+
+def test_stop_fired_then_price_bounced_back(monkeypatch):
+    """BTC/BNB 2026-11-26: the stop filled (partly), the price came back under it before the
+    check, the stop order is gone -> still a stop, no "half profit", no "no_stop"."""
+    msgs = []
+    monkeypatch.setattr(trader_mod, "notify", lambda m, **k: msgs.append(m))
+    me, closed, updates, placed = fake(81.10)            # just back inside the stop
+    Trader.reconcile(me, {"SOL/USDT:USDT": {"side": -1, "qty": 3.0, "entry": 79.34}})
+    assert closed == ["stop"] and placed == [] and updates == []
+    assert not any("HALF" in str(m) for m in msgs)
+
+
+def test_minus_2021_when_replacing_the_stop_is_a_stop(monkeypatch):
+    monkeypatch.setattr(trader_mod, "notify", lambda *a, **k: None)
+    me, closed, updates, placed = fake(81.10)
+
+    def boom(*a):
+        raise RuntimeError('binanceusdm {"code":-2021,"msg":"Order would immediately trigger."}')
+    me.broker.place_stop = boom
+    Trader.reconcile(me, {"SOL/USDT:USDT": {"side": -1, "qty": 7.06, "entry": 79.34}})
+    assert closed == ["stop"]

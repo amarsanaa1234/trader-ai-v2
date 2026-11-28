@@ -252,7 +252,12 @@ class Trader:
                 log.debug("%s price: %s", sym, e)
             # Past the stop = the exchange stop fired (Binance demo sometimes fills only part of
             # it, 2026-11-14 SOL/BNB). That is a stop, not "half profit taken" or "no stop".
-            past_stop = px is not None and side * (px - t["stop"]) <= 0
+            # Also when the stop order is gone and the position shrank: the half-profit limit
+            # leaves the stop in place, so a smaller position without a stop = the stop fired
+            # and the price bounced back a little before this check (BTC/BNB 2026-11-26).
+            stop_gone = not self.broker.has_stop(sym)
+            shrank = positions[sym]["qty"] < t["qty"] * (0.4 if t["partial_done"] else 0.75)
+            past_stop = (px is not None and side * (px - t["stop"]) <= 0) or (stop_gone and shrank)
             if not t["partial_done"] and positions[sym]["qty"] < t["qty"] * 0.75 and not past_stop:
                 self.st.update_trade(t["id"], partial_done=1)
                 notify(M.partial_taken(sym, side), to=self.to())
@@ -268,7 +273,7 @@ class Trader:
                     if self.close_trade(t, "tp"):
                         positions.pop(sym, None)   # else the check below calls it "unknown"
                     continue
-            if not self.broker.has_stop(sym):
+            if stop_gone:
                 # Rule: every position must have a stop on the exchange.
                 if past_stop:   # a new stop here would trigger at once (-2021): close what is left
                     log.warning("%s/%s stop %s давсан (одоо %s), биржийн stop алга -> хааж байна",
@@ -281,6 +286,12 @@ class Trader:
                     notify(f"⚠️ {sym}: the stop-loss was missing, placed it again", key=f"stop{sym}", every_sec=600,
                            to=self.to())
                 except Exception as e:
+                    if "-2021" in str(e):   # "would immediately trigger": the price is at/through the stop
+                        log.warning("%s/%s stop %s дээр үнэ байна (-2021) -> stop-оор хааж байна",
+                                    self.acc.name, sym, t["stop"])
+                        if self.close_trade(t, "stop"):
+                            positions.pop(sym, None)
+                        continue
                     notify(f"🚨 {sym}: could not place the stop ({e}) -> closing", key=f"nostop{sym}",
                            every_sec=3600, to=self.to())   # retried every loop; one message an hour is enough
                     if self.close_trade(t, "no_stop"):
