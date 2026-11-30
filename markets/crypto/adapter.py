@@ -46,8 +46,11 @@ class Crypto(Market):
         # (tools/variant_test.py no_fund_fng: -2.5% / -1.4% vs -6.0%).
         "w_funding": (0.0, 0.0, False), "w_fng": (0.0, 0.0, False),
         "funding_extreme": (0.0001, 0.001, False),
-        "w_tsmom": (-1.0, 1.5, False), "tsmom_days": (10, 90, True), "w_premium": (-1.0, 1.5, False),
-        "w_stocks": (-1.0, 1.5, False), "w_usd": (-1.5, 1.0, False), "w_funding_chg": (0.0, 0.0, False),
+        # owner 2026-11-30 (fewer knobs = less overfitting): tsmom / Coinbase premium were open to the
+        # search since 10/19 and never made it into the live settings; S&P 500 / USD read FX candles
+        # nobody refreshes since the 4h FX bot stopped (11/12). All four off.
+        "w_tsmom": (0.0, 0.0, False), "tsmom_days": (10, 90, True), "w_premium": (0.0, 0.0, False),
+        "w_stocks": (0.0, 0.0, False), "w_usd": (0.0, 0.0, False), "w_funding_chg": (0.0, 0.0, False),
     }
     rule_columns = ("funding", "fng")
     rule_help = "funding (8h funding rate, e.g. 0.0001), fng (Fear&Greed 0-100)"

@@ -503,11 +503,31 @@ def reports(request: Request):
             except Exception as e:
                 text = f"–  ({e})"
             parts.append(f"<h2>{esc(mkt().label)}</h2><pre>{esc(text)}</pre>")
+    from . import live_check
+    fw = []
+    for name in visible_markets(user):
+        with market(name):
+            try:
+                r = live_check.forward_for(Storage(), user.name)
+            except Exception as e:
+                r = {"n": 0, "verdict": f"– ({e})", "promised": None}
+        f = lambda x, d=2: "–" if x is None else f"{x:+.{d}f}"   # noqa: E731
+        fw.append(f"<tr><td>{esc(markets.get(name).label)}</td><td>{r['n']}</td><td>{f(r.get('avg'))}R</td>"
+                  f"<td>{f(r.get('lo'))} … {f(r.get('hi'))}</td><td>{f(r.get('promised'))}R</td>"
+                  f"<td>{f(r.get('total'), 1)}R</td><td>{esc(r['verdict'])}</td></tr>")
+    honest = ("<h1>🔒 Жинхэнэ шалгалт</h1><p class='muted'>"
+              f"{esc(live_check.FORWARD_FROM)}-ээс хойш бот бодитоор хийсэн арилжаа л тоологдоно. Тохиргоо хайх ажил "
+              "эдгээрийг хэзээ ч харж байгаагүй тул backtest-ээс ялгаатай нь хэт өөдрөг гарахгүй. "
+              "\"Амласан\" = backtest-ийн нэг арилжааны дундаж (FX: ботын өөрийн хүлээлт). "
+              f"{live_check.FORWARD_MIN}+ арилжаанаас хойш дүгнэнэ.</p>"
+              "<div class='card'><table><thead><tr><th>Зах зээл</th><th>Арилжаа</th><th>Дундаж</th>"
+              "<th>95% хүрээ</th><th>Амласан</th><th>Нийт</th><th>Дүгнэлт</th></tr></thead>"
+              f"<tbody>{''.join(fw)}</tbody></table></div>")
     news_parts = []
     for name in visible_markets(user):
         with market(name):
             news_parts.append(news_check_html(Storage()))
-    return page("Тайлан", "<h1>📊 7 хоногийн тайлан</h1>" + "".join(parts) +
+    return page("Тайлан", honest + "<h1 style='margin-top:28px'>📊 7 хоногийн тайлан</h1>" + "".join(parts) +
                 "<h1 style='margin-top:28px'>📰 Мэдээний шалгалт</h1>"
                 "<p class='muted'>AI мэдээг \"эерэг/сөрөг\" гэж үнэлсний дараа үнэ тэр чиглэлд явсан уу? "
                 "Мэдээ одоогоор шийдвэрт оролцдоггүй; энэ шалгалтаар буцааж оруулах эсэхийг шийднэ. "

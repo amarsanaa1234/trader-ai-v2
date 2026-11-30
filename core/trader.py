@@ -27,7 +27,7 @@ import numpy as np
 
 import markets
 
-from . import (backtest, events, exits, improver, live_check, news, news_eval, research, review, reward, risk_guard, risk_ladder,
+from . import (backtest, data_health, events, exits, improver, live_check, news, news_eval, research, review, reward, risk_guard, risk_ladder,
                telegram_bot)
 from . import messages as M
 from . import users as users_mod
@@ -535,6 +535,8 @@ class Trader:
             sig = self.signal_for(sym)
             if not sig or (sig["bar_ts"] < bar_now and self.m.is_open(bar_now)):
                 done = False  # exchange hasn't published the candle yet; retry next tick (none come when closed)
+                if sig:
+                    data_health.warn_stale(sym, sig["bar_ts"], bar_now, self.tf_ms)
             if not sig or sig["bar_ts"] == self.st.get(f"bar:{sym}"):
                 continue
             self.st.set(f"bar:{sym}", sig["bar_ts"])
@@ -543,6 +545,10 @@ class Trader:
             log.info("%s оноо=%+.2f дохио=%s regime=%s%s %s", sym, sig["score"], sig["signal"], regime,
                      " (хэт хэлбэлзэлтэй)" if sig["volatile"] else "", sig["parts"])
             sigs[sym] = sig
+        try:
+            data_health.warn_sources(self.st, sigs, self.m.symbols, self.params)
+        except Exception as e:
+            log.debug("data health: %s", e)
         return sigs, done
 
     def apply_signals(self, sigs: dict, positions: dict, equity: float, day: dict):
@@ -790,10 +796,25 @@ class Trader:
         dop = lead.get("dopamine", 0.0) if lead else 0.0
         # The search takes minutes to an hour; run it beside the trading loop so stops,
         # pending orders, new candles and the heartbeat carry on meanwhile.
-        if not (self._improving and self._improving.is_alive()):
+        # improve_every_days (config): crypto searches once a week (owner 2026-11-30: a daily search
+        # re-uses the same vault again and again and finds lucky settings more easily)
+        every, last = int(self.m.cfg.get("improve_every_days", 1)), self.st.get("improve_last_day")
+        due = every <= 1 or not last or (datetime.strptime(today, "%Y-%m-%d") -
+                                         datetime.strptime(last, "%Y-%m-%d")).days >= every
+        if due and not (self._improving and self._improving.is_alive()):
+            self.st.set("improve_last_day", today)
             self._improving = threading.Thread(target=self._improve_job, args=(dop,), daemon=True)
             self._improving.start()
         self.maybe_news_eval(today)
+        if today[8:] == "01" and today > live_check.FORWARD_FROM and self.st.get("forward_on") != today:
+            self.st.set("forward_on", today)     # monthly: the honest test (core/live_check.forward)
+            for acc in self.accounts.values():
+                r = live_check.forward_for(self.st, acc.name)
+                notify(f"🔒 HONEST TEST since {r['since']}: {r['n']} real trades"
+                       + (f", avg {r['avg']:+.2f}R (95% {r['lo']:+.2f}…{r['hi']:+.2f}), total {r['total']:+.1f}R"
+                          if "avg" in r else "")
+                       + (f"; backtest promised {r['promised']:+.2f}R" if r.get("promised") is not None else "")
+                       + "\nDetails on the web report page.", to=acc.user)
         if now.weekday() == 0 and self.st.get("weekly_on") != today:
             self.st.set("weekly_on", today)
             for acc in self.accounts.values():
