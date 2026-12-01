@@ -102,12 +102,11 @@ pre { padding:10px; overflow-x:auto; }
 FONT_LINK = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
              '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">')
 THEME = """
-/* owner 2026-11-19: light = warm sand palette (#FFEDDB #EDCDBB #E3B7A0 #BF9270),
-   dark = slate blue palette (#27374D #526D82 #9DB2BF #DDE6ED); toggle in the menu bar */
-:root { --bg:#FFEDDB; --card:#FFF8F1; --card2:#FBE4D2; --text:#3A2A1F; --muted:#8A6A55; --line:#EDCDBB; --accent:#9E7150; --accent2:#BF9270; --accent3:#E3B7A0; --accent-soft:rgba(191,146,112,.18); --btn-a:#BF9270; --btn-b:#9E7150; --btn-text:#ffffff; --up:#2F7D4F; --down:#C0392B; --warn-bg:#FBE4D2; --warn:#8A4B1F; --shadow:0 1px 2px rgba(120,80,50,.06),0 6px 24px rgba(120,80,50,.08); color-scheme:light; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#1E2B3C; --card:#27374D; --card2:#2F425B; --text:#DDE6ED; --muted:#9DB2BF; --line:#3A5068; --accent:#9DB2BF; --accent2:#526D82; --accent3:#DDE6ED; --accent-soft:rgba(157,178,191,.16); --btn-a:#9DB2BF; --btn-b:#6F8CA1; --btn-text:#16212F; --up:#5FD3A0; --down:#FF8A8A; --warn-bg:rgba(251,191,36,.12); --warn:#F5C26B; --shadow:none; color-scheme:dark; } }
-:root[data-theme="light"] { --bg:#FFEDDB; --card:#FFF8F1; --card2:#FBE4D2; --text:#3A2A1F; --muted:#8A6A55; --line:#EDCDBB; --accent:#9E7150; --accent2:#BF9270; --accent3:#E3B7A0; --accent-soft:rgba(191,146,112,.18); --btn-a:#BF9270; --btn-b:#9E7150; --btn-text:#ffffff; --up:#2F7D4F; --down:#C0392B; --warn-bg:#FBE4D2; --warn:#8A4B1F; --shadow:0 1px 2px rgba(120,80,50,.06),0 6px 24px rgba(120,80,50,.08); color-scheme:light; }
-:root[data-theme="dark"] { --bg:#1E2B3C; --card:#27374D; --card2:#2F425B; --text:#DDE6ED; --muted:#9DB2BF; --line:#3A5068; --accent:#9DB2BF; --accent2:#526D82; --accent3:#DDE6ED; --accent-soft:rgba(157,178,191,.16); --btn-a:#9DB2BF; --btn-b:#6F8CA1; --btn-text:#16212F; --up:#5FD3A0; --down:#FF8A8A; --warn-bg:rgba(251,191,36,.12); --warn:#F5C26B; --shadow:none; color-scheme:dark; }
+/* owner 2026-12-01 (design A): light = warm sand, dark = graphite / lime; side menu on desktop */
+:root { --bg:#FFF4E8; --card:#FFFBF6; --card2:#F8E4D3; --text:#3A2A1F; --muted:#7E5E49; --line:#EDCDBB; --accent:#9E7150; --accent2:#BF9270; --accent3:#E3B7A0; --accent-soft:rgba(191,146,112,.18); --btn-a:#BF9270; --btn-b:#9E7150; --btn-text:#ffffff; --up:#2A7046; --down:#B23A2C; --warn-bg:#F8E4D3; --warn:#8A4B1F; --shadow:none; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0B0E13; --card:#141920; --card2:#1D242E; --text:#E8ECF1; --muted:#8D97A5; --line:#252D38; --accent:#C6F432; --accent2:#9BC21F; --accent3:#E8ECF1; --accent-soft:rgba(198,244,50,.12); --btn-a:#C6F432; --btn-b:#C6F432; --btn-text:#0B0E13; --up:#3DDC97; --down:#FF6B6B; --warn-bg:rgba(245,194,107,.12); --warn:#F5C26B; --shadow:none; color-scheme:dark; } }
+:root[data-theme="light"] { --bg:#FFF4E8; --card:#FFFBF6; --card2:#F8E4D3; --text:#3A2A1F; --muted:#7E5E49; --line:#EDCDBB; --accent:#9E7150; --accent2:#BF9270; --accent3:#E3B7A0; --accent-soft:rgba(191,146,112,.18); --btn-a:#BF9270; --btn-b:#9E7150; --btn-text:#ffffff; --up:#2A7046; --down:#B23A2C; --warn-bg:#F8E4D3; --warn:#8A4B1F; --shadow:none; color-scheme:light; }
+:root[data-theme="dark"] { --bg:#0B0E13; --card:#141920; --card2:#1D242E; --text:#E8ECF1; --muted:#8D97A5; --line:#252D38; --accent:#C6F432; --accent2:#9BC21F; --accent3:#E8ECF1; --accent-soft:rgba(198,244,50,.12); --btn-a:#C6F432; --btn-b:#C6F432; --btn-text:#0B0E13; --up:#3DDC97; --down:#FF6B6B; --warn-bg:rgba(245,194,107,.12); --warn:#F5C26B; --shadow:none; color-scheme:dark; }
 .tai-theme { margin-left:8px; border:1px solid var(--line) !important; background:var(--card2) !important;
              color:var(--text) !important; border-radius:999px !important; padding:4px 10px !important; margin-top:0 !important;
              font-size:13px !important; cursor:pointer; line-height:1.2; flex:none; }
@@ -176,6 +175,65 @@ a.btn { border-radius:10px !important; border-color:var(--line) !important; back
   .kpi { padding:12px !important; } .kpi .value { font-size:18px !important; }
   .card { padding:14px !important; border-radius:14px !important; }
 }
+/* side menu (design A, owner 2026-12-01); a scrolling top bar under 900px */
+.tai-nav .brand { display:flex; align-items:center; gap:10px; background:none !important; color:var(--text) !important;
+                  -webkit-text-fill-color:currentColor; font-size:16px; text-decoration:none; }
+.tai-nav .logo { width:32px; height:32px; border-radius:10px; background:var(--accent); color:var(--btn-text);
+                 display:flex; align-items:center; justify-content:center; flex:none; }
+.tai-nav .cap { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:16px 12px 6px; }
+.tai-nav a.item { display:flex; align-items:center; gap:10px; border-radius:10px !important; }
+.tai-nav a.item .dot { width:8px; height:8px; border-radius:50%; flex:none; background:transparent; }
+.tai-nav a.item .dot.live { background:var(--up); }
+.tai-nav a.item .dot.stop { background:var(--down); }
+.tai-nav a.item.on { background:var(--card2) !important; color:var(--text) !important; font-weight:600; }
+.tai-nav .foot { display:flex; align-items:center; gap:10px; font-size:13px; }
+.tai-nav .avatar { width:32px; height:32px; border-radius:50%; background:var(--card2); color:var(--accent); font-weight:700;
+                   display:flex; align-items:center; justify-content:center; flex:none; }
+.tai-nav .foot .nm { flex:1; min-width:0; line-height:1.3; } .tai-nav .foot .nm a { color:var(--muted); font-size:12.5px; }
+.tai-theme { position:static !important; display:flex; align-items:center; justify-content:center; margin-left:0 !important; width:40px; height:40px; padding:0 !important; font-size:16px !important; border-radius:12px !important; }
+@media (min-width:901px) {
+  body { padding-left:248px !important; }
+  .tai-nav { position:fixed !important; left:0; top:0; bottom:0; width:248px; border-bottom:0 !important;
+             border-right:1px solid var(--line); background:var(--card) !important; backdrop-filter:none; overflow-y:auto; }
+  .tai-nav .in { flex-direction:column; align-items:stretch !important; flex-wrap:nowrap !important; min-height:100%;
+                 box-sizing:border-box; padding:22px 14px 18px !important; gap:2px !important; max-width:none !important; margin:0 !important; }
+  .tai-nav .brand { padding:4px 10px 8px; margin:0 !important; }
+  .tai-nav a.item { min-height:42px; padding:0 12px !important; font-size:14px !important; }
+  .tai-nav .foot { margin-top:auto; border-top:1px solid var(--line); padding:14px 6px 0; }
+}
+@media (max-width:900px) {
+  .tai-nav .in { flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; gap:4px !important; align-items:center; }
+  .tai-nav .in::-webkit-scrollbar { display:none; }
+  .tai-nav .cap, .tai-nav .avatar, .tai-nav .brand span:last-child { display:none; }
+  .tai-nav a.item, .tai-nav .brand { flex:none; white-space:nowrap; }
+  .tai-nav .foot { margin-left:auto; flex:none; } .tai-nav .foot .nm { white-space:nowrap; }
+}
+/* home (design A) */
+.hello { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+.hello h1 { margin:2px 0 0 !important; font-size:28px !important; }
+.kpis { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); margin-bottom:22px; }
+.kpis .lab { font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.kpis .val { font-size:26px; font-weight:700; letter-spacing:-.03em; margin-top:4px; font-variant-numeric:tabular-nums; }
+.home-cols { display:flex; flex-wrap:wrap; gap:22px; align-items:flex-start; }
+.home-main { flex:999 1 520px; min-width:0; display:flex; flex-direction:column; gap:14px; }
+.home-side { flex:1 1 300px; min-width:0; display:flex; flex-direction:column; gap:14px; }
+.mcard { display:flex !important; flex-wrap:wrap; gap:8px 20px; align-items:center; }
+.mcard .nm { font-weight:600; font-size:16px; }
+.chipx { font-size:12px; padding:2px 9px; border-radius:999px; background:var(--card2); color:var(--muted); font-weight:500; }
+.chipx.ok { background:color-mix(in srgb, var(--up) 14%, transparent); color:var(--up); font-weight:600; }
+.chipx.bad { background:color-mix(in srgb, var(--down) 14%, transparent); color:var(--down); font-weight:600; }
+.mcard .eq { font-size:24px; font-weight:700; letter-spacing:-.03em; font-variant-numeric:tabular-nums; margin-top:6px; }
+.mcard .go { margin-left:auto; color:var(--muted); font-size:20px; }
+.prog { height:8px; border-radius:999px; background:var(--card2); overflow:hidden; margin-top:6px; }
+.prog > span { display:block; height:100%; background:var(--accent); border-radius:999px; }
+.feed .it { display:flex; gap:12px; padding:11px 0; border-top:1px solid var(--line); }
+.feed .it:first-child { border-top:0; }
+.feed .d { width:8px; height:8px; border-radius:50%; background:var(--accent); margin-top:7px; flex:none; }
+.feed .t { font-size:13.5px; overflow-wrap:anywhere; } .feed .w { font-size:12px; color:var(--muted); }
+.side-h { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+.side-h h2 { margin:0 !important; font-size:16px !important; }
+@media (max-width:640px) { .kpis { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .kpis .card { padding:12px !important; } .kpis .val { font-size:20px; } .kpis .lab { font-size:10px; letter-spacing:.03em; } .kpis .muted { display:none; } }
 """
 
 
@@ -191,19 +249,39 @@ def esc(x) -> str:
     return html.escape(str(x if x is not None else ""))
 
 
+def plain_label(name: str) -> str:
+    """A market's label without its leading symbol ("₿ Крипто" -> "Крипто")."""
+    label = markets.get(name).label
+    head, _, rest = label.partition(" ")
+    return rest if rest and not head.isalnum() else label
+
+
+LOGO = ('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"></path>'
+        '<path d="M14 7h7v7"></path></svg>')
+MOON = ('<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>')
+SUN = ('<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+       'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle>'
+       '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>')
+
+
 def nav(user, active: str) -> str:
-    items = [("home", "/", "🏠 Нүүр")]
+    items = [("home", "/", "Нүүр", "")]
     for name in visible_markets(user):
-        items.append((name, f"/m/{name}", markets.get(name).label))
-    items += [("messages", "/messages", "📨 Мэдэгдэл"), ("reports", "/reports", "📊 Тайлан"),
-              ("settings", "/settings", "⚙️ Тохиргоо")]
+        items.append((name, f"/m/{name}", plain_label(name), "live"))
+    items += [("messages", "/messages", "Мэдэгдэл", ""), ("reports", "/reports", "Тайлан", ""),
+              ("settings", "/settings", "Тохиргоо", "")]
     if user.is_admin:
-        items.append(("admin", "/admin", "👑 Админ"))
-    links = "".join(f'<a class="item{" on" if k == active else ""}" href="{h}">{t}</a>' for k, h, t in items)
-    return (f'<nav class="tai-nav"><div class="in"><a class="brand" href="/">🤖 Trader AI</a>{links}'
-            f'<span class="who">👤 {esc(user.name)}{" 👑" if user.is_admin else ""} · <a href="/logout">гарах</a></span>'
+        items.append(("admin", "/admin", "Админ", ""))
+    links = "".join(f'<a class="item{" on" if k == active else ""}" href="{h}"><span class="dot {d}"></span>{t}</a>'
+                    for k, h, t, d in items)
+    return (f'<nav class="tai-nav"><div class="in"><a class="brand" href="/"><span class="logo">{LOGO}</span>'
+            f'<span>Trader AI</span></a><div class="cap">ЦЭС</div>{links}'
+            f'<div class="foot"><span class="avatar">{esc(user.name[:1].upper())}</span>'
+            f'<span class="nm"><b>{esc(user.name)}</b>{" · админ" if user.is_admin else ""}<br><a href="/logout">гарах</a></span>'
             f'<button class="x tai-theme" type="button" onclick="taiTheme()" title="Өнгө солих" aria-label="Өнгө солих">'
-            f'<span class="tt-d">🌙</span><span class="tt-l">☀️</span></button>'
+            f'<span class="tt-d">{MOON}</span><span class="tt-l">{SUN}</span></button></div>'
             f"</div></nav>")
 
 
@@ -279,22 +357,67 @@ def home(request: Request):
     user = current_user(request)
     if not user:
         return need_login()
-    cards = []
+    from . import live_check, notifier
+    cards, honest, n_open, n_pend, running, shown = [], [], 0, 0, 0, 0
     for name in visible_markets(user):
         s = _summary(name, user.name)
+        title = (f'<span class="nm">{esc(plain_label(name))}</span> <span class="chipx">{esc(s["mode"])}</span>')
         if s.get("equity") is None:
-            body = '<div class="muted">Одоогоор өгөгдөл алга (бот асаагүй эсвэл таны данс холбогдоогүй)</div>'
+            body = (f'<div style="flex:1 1 240px;min-width:0">{title}<div class="muted" style="margin-top:6px">'
+                    'Одоогоор өгөгдөл алга (бот асаагүй эсвэл таны данс холбогдоогүй)</div></div>')
         else:
-            state = "⏸ зогссон" if s["paused"] else ("🛑 kill switch" if s["halted"] else "▶️ ажиллаж байна")
-            body = (f'<div class="big">{money(s["equity"])}</div><div>Өнөөдөр {pct(s["today"])}</div>'
-                    f'<div class="muted">{s["open"]} position · {s["pending"]} захиалга · {state}</div>'
-                    + (f'<div class="muted">допамин {s["dopamine"]:+.2f} {esc(s["mood"])}</div>'
-                       if s.get("dopamine") is not None else ""))
-        cards.append(f'<a class="card" href="/m/{name}"><div class="muted">{esc(s["label"])} · {esc(s["mode"])}</div>{body}</a>')
+            shown += 1
+            bad = s["paused"] or s["halted"]
+            running += 0 if bad else 1
+            n_open, n_pend = n_open + (s["open"] or 0), n_pend + (s["pending"] or 0)
+            state = "Зогссон" if s["paused"] else ("Kill switch" if s["halted"] else "Ажиллаж байна")
+            cur = getattr(markets.get(name), "currency", "")
+            body = (f'<div style="flex:1 1 240px;min-width:0">{title} <span class="chipx {"bad" if bad else "ok"}">{state}</span>'
+                    f'<div class="eq">{money(s["equity"])} <span class="muted" style="font-size:13px;font-weight:500">{esc(cur)}</span></div>'
+                    f'<div class="muted" style="font-size:13px">{pct(s["today"])} өнөөдөр · {s["open"]} position · {s["pending"]} захиалга'
+                    + (f' · допамин {s["dopamine"]:+.2f} {esc(s["mood"])}' if s.get("dopamine") is not None else "")
+                    + "</div></div>")
+        cards.append(f'<a class="card mcard" href="/m/{name}">{body}<span class="go" aria-hidden="true">›</span></a>')
+        with market(name):
+            try:
+                r = live_check.forward_for(Storage(), user.name)
+            except Exception as e:
+                log.warning("forward %s: %s", name, e)
+                r = None
+        if r is not None:
+            prom = "ботын итгэл" if r.get("promised") is None else f'{r["promised"]:+.2f}R'
+            honest.append(f'<div><div style="display:flex;justify-content:space-between;font-size:13px;gap:8px">'
+                          f'<b>{esc(plain_label(name))}</b><span class="muted">{r["n"]} / {live_check.FORWARD_MIN} · амласан {prom}</span></div>'
+                          f'<div class="prog"><span style="width:{max(2, min(100, r["n"] * 100 // live_check.FORWARD_MIN))}%"></span></div></div>')
     if not cards:
         cards.append('<div class="card muted">Танд нээлттэй зах зээл алга. Админд хандана уу.</div>')
-    return page("Нүүр", f"<h1>Сайн байна уу, {esc(user.name)} 👋</h1><div class='grid'>{''.join(cards)}</div>",
-                user, "home")
+    mine = set(visible_markets(user))
+    try:
+        msgs = [m for m in notifier.recent(user.name, limit=60) if m["market"] in mine][:4]
+    except Exception as e:
+        log.warning("home messages: %s", e)
+        msgs = []
+    feed = "".join(f'<div class="it"><span class="d"></span><div><div class="t">{esc((m["text"] or "").splitlines()[0][:110] if m["text"] else "")}</div>'
+                   f'<div class="w" data-ts="{m["ts"]}">{esc(plain_label(m["market"]) if m["market"] in markets.AVAILABLE else m["market"])}</div></div></div>'
+                   for m in msgs) or '<div class="muted">Сүүлийн 7 хоногт мэдэгдэл алга.</div>'
+    kpis = (f'<div class="kpis"><div class="card"><div class="lab">Бот</div><div class="val">{running} / {shown}</div>'
+            f'<div class="muted" style="font-size:13px">ажиллаж байна</div></div>'
+            f'<div class="card"><div class="lab">Нээлттэй position</div><div class="val">{n_open}</div>'
+            f'<div class="muted" style="font-size:13px">бүх зах зээл</div></div>'
+            f'<div class="card"><div class="lab">Хүлээгдэж буй захиалга</div><div class="val">{n_pend}</div>'
+            f'<div class="muted" style="font-size:13px">бүх зах зээл</div></div></div>')
+    body = f"""<div class="hello"><div><div class="muted" id="today" style="font-size:13px"></div>
+<h1>Сайн байна уу, {esc(user.name)}</h1></div></div>{kpis}
+<div class="home-cols"><div class="home-main"><div class="side-h"><h2>Зах зээлүүд</h2></div>{''.join(cards)}</div>
+<div class="home-side"><div class="card"><div class="side-h"><h2>Жинхэнэ шалгалт</h2><a href="/reports" style="font-size:13px;font-weight:600">Тайлан</a></div>
+<p class="muted" style="font-size:13px;margin:0 0 12px">{esc(live_check.FORWARD_FROM)}-ээс хойшх бодит арилжаа. {live_check.FORWARD_MIN} арилжаа хүрмэгц дүгнэнэ.</p>
+<div style="display:flex;flex-direction:column;gap:12px">{''.join(honest) or '<div class="muted">–</div>'}</div></div>
+<div class="card"><div class="side-h"><h2>Мэдэгдэл</h2><a href="/messages" style="font-size:13px;font-weight:600">Бүгд</a></div>
+<div class="feed">{feed}</div></div></div></div>
+<script>(function(){{var d=new Date();var wd=["Ням","Даваа","Мягмар","Лхагва","Пүрэв","Баасан","Бямба"];document.getElementById("today").textContent=wd[d.getDay()]+", "+(d.getMonth()+1)+"-р сарын "+d.getDate();
+document.querySelectorAll(".feed .w[data-ts]").forEach(function(e){{var t=new Date(+e.dataset.ts);
+e.textContent=e.textContent+" · "+t.toLocaleDateString([],{{month:"numeric",day:"numeric"}})+" "+t.toLocaleTimeString([],{{hour:"2-digit",minute:"2-digit"}})}})}})();</script>"""
+    return page("Нүүр", body, user, "home")
 
 
 # ---------------- market pages ----------------
@@ -318,7 +441,7 @@ def market_page(name: str, request: Request):
     text = text.replace("<body>", "<body>" + inject, 1).replace('fetch("/api/data")', "fetch(window.API_URL)")
     m = markets.get(name)
     text = text.replace("<title>Crypto AI Dashboard</title>", f"<title>{esc(m.label)} · Trader AI</title>")
-    text = text.replace("<h1>🤖 Crypto AI</h1>", f"<h1>{esc(m.label)}</h1>")
+    text = text.replace("<h1>🤖 Crypto AI</h1>", f"<h1>{esc(plain_label(name))}</h1>")
     text = text.replace('" USDT"', json.dumps(" " + m.currency))
     return HTMLResponse(text, headers={"Cache-Control": "no-store"})
 
@@ -418,7 +541,7 @@ def messages_page(request: Request):
         f'<div class="msg" data-m="{esc(r["market"])}" data-ts="{r["ts"]}">'
         f'<div class="mhead"><span>{esc(labels.get(r["market"], r["market"]))}</span><span class="mt"></span></div>'
         f'<div class="mtext">{esc(r["text"])}</div></div>' for r in rows)
-    body = f"""<h1>📨 Мэдэгдэл</h1>
+    body = f"""<h1>Мэдэгдэл</h1>
 <p class="muted">Ботын мэдэгдлүүд (арилжаа нээсэн/хаасан, stop шилжсэн, TP сунгасан, алдаа гэх мэт).
 Сүүлийн {notifier.KEEP_DAYS} хоногийнх хадгалагдана, түүнээс хуучин нь автоматаар устна.</p>
 <div class="mchips"><button class="mchip on" data-m="">Бүгд <span class="muted">{len(rows)}</span></button>{chips}</div>
@@ -502,7 +625,7 @@ def reports(request: Request):
                 text = review.weekly_head(stats) + _week_bullets(name, user.name, stats)
             except Exception as e:
                 text = f"–  ({e})"
-            parts.append(f"<h2>{esc(mkt().label)}</h2><pre>{esc(text)}</pre>")
+            parts.append(f"<h2>{esc(plain_label(name))}</h2><pre>{esc(text)}</pre>")
     from . import live_check
     fw = []
     for name in visible_markets(user):
@@ -512,10 +635,10 @@ def reports(request: Request):
             except Exception as e:
                 r = {"n": 0, "verdict": f"– ({e})", "promised": None}
         f = lambda x, d=2: "–" if x is None else f"{x:+.{d}f}"   # noqa: E731
-        fw.append(f"<tr><td>{esc(markets.get(name).label)}</td><td>{r['n']}</td><td>{f(r.get('avg'))}R</td>"
+        fw.append(f"<tr><td>{esc(plain_label(name))}</td><td>{r['n']}</td><td>{f(r.get('avg'))}R</td>"
                   f"<td>{f(r.get('lo'))} … {f(r.get('hi'))}</td><td>{f(r.get('promised'))}R</td>"
                   f"<td>{f(r.get('total'), 1)}R</td><td>{esc(r['verdict'])}</td></tr>")
-    honest = ("<h1>🔒 Жинхэнэ шалгалт</h1><p class='muted'>"
+    honest = ("<h1>Жинхэнэ шалгалт</h1><p class='muted'>"
               f"{esc(live_check.FORWARD_FROM)}-ээс хойш бот бодитоор хийсэн арилжаа л тоологдоно. Тохиргоо хайх ажил "
               "эдгээрийг хэзээ ч харж байгаагүй тул backtest-ээс ялгаатай нь хэт өөдрөг гарахгүй. "
               "\"Амласан\" = backtest-ийн нэг арилжааны дундаж (FX: ботын өөрийн хүлээлт). "
@@ -527,8 +650,8 @@ def reports(request: Request):
     for name in visible_markets(user):
         with market(name):
             news_parts.append(news_check_html(Storage()))
-    return page("Тайлан", honest + "<h1 style='margin-top:28px'>📊 7 хоногийн тайлан</h1>" + "".join(parts) +
-                "<h1 style='margin-top:28px'>📰 Мэдээний шалгалт</h1>"
+    return page("Тайлан", honest + "<h1 style='margin-top:28px'>7 хоногийн тайлан</h1>" + "".join(parts) +
+                "<h1 style='margin-top:28px'>Мэдээний шалгалт</h1>"
                 "<p class='muted'>AI мэдээг \"эерэг/сөрөг\" гэж үнэлсний дараа үнэ тэр чиглэлд явсан уу? "
                 "Мэдээ одоогоор шийдвэрт оролцдоггүй; энэ шалгалтаар буцааж оруулах эсэхийг шийднэ. "
                 f"{esc(NEWS_EVAL_FROM)}-нээс эхлэн 7 хоног тутам автоматаар шинэчлэгдэнэ.</p>" + "".join(news_parts),
@@ -537,7 +660,7 @@ def reports(request: Request):
 
 def news_check_html(st) -> str:
     r = st.get("news_eval")
-    head = f"<h2>{esc(mkt().label)}</h2>"
+    head = f"<h2>{esc(plain_label(mkt().name))}</h2>"
     if not r:
         n = st.db.execute("SELECT COUNT(*) c FROM news").fetchone()["c"]
         k = st.db.execute("SELECT COUNT(*) c FROM sentiment").fetchone()["c"]
@@ -582,7 +705,7 @@ def settings_page(request: Request, msg: str = ""):
             "mismatch": '<div class="note">Шинэ нууц үгүүд таарахгүй байна.</div>',
             "short": f'<div class="note">Шинэ нууц үг хамгийн багадаа {auth.MIN_PASSWORD} тэмдэгт байх ёстой.</div>'}.get(msg, "")
     tg = "унтраасан (мэдэгдэл вэб дээр: 📨 Мэдэгдэл, сүүлийн 7 хоног)"
-    return page("Тохиргоо", f"""<h1>⚙️ Тохиргоо</h1>{note}
+    return page("Тохиргоо", f"""<h1>Тохиргоо</h1>{note}
 <div class="card"><b>Telegram:</b> {tg}<br><b>Зах зээл:</b> {esc(', '.join(user.markets) or '–')}
 <br><b>Нэг арилжааны эрсдэл:</b> {f'{user.risk_per_trade:.2%}' if user.risk_per_trade else '0.5% (стандарт, зах зээл бүрийн дээд хязгаар)'}
 <p class="muted">Арилжааг зогсоох/эхлүүлэх Telegram командууд (/stop, /resume, /closeall) Telegram-тай хамт унтарсан.</p></div>
@@ -649,7 +772,7 @@ def admin(request: Request):
         age = (time.time() * 1000 - hb) / 60000 if hb else None
         state = "❓ хэзээ ч асаагүй" if age is None else ("✅" if age < 5 else f"⚠️ {age:.0f} мин чимээгүй")
         beats.append(f"<tr><td>{esc(markets.get(n).label)}</td><td>{esc(s.get('mode'))}</td><td>{state}</td></tr>")
-    body = f"""<h1>👑 Админ</h1>
+    body = f"""<h1>Админ</h1>
 <h2>Хэрэглэгчид</h2><div class="card scroll"><table>
 <tr><th>Нэр</th><th>Нууц үг</th><th>Telegram</th><th>Эрсдэл</th>{heads}</tr>{''.join(rows)}</table></div>
 <h2>Ботууд</h2><div class="card scroll"><table><tr><th>Зах зээл</th><th>Горим</th><th>Сүүлд ажилласан</th></tr>{''.join(beats)}</table></div>
