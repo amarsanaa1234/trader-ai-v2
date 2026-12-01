@@ -130,3 +130,22 @@ def test_risk_normal_is_never_a_lesson():
         t.update({k: v for k, v in zip(orb_learn.BUCKETS, [1.0] * len(orb_learn.BUCKETS))})
     rules = orb_learn.lessons(bad + good)
     assert "risk=normal" not in rules
+
+
+def test_late_oanda_result_is_retried_then_backfilled(monkeypatch):
+    """2026-12-01: GBP_USD closed at session end, OANDA listed the trade a moment later, the bot
+    recorded 0.00 (real +3,173.80). Now: retry, mark pending, fill it in on a later loop."""
+    from core import fx15_live
+    monkeypatch.setattr(fx15_live, "notify", lambda *a, **k: None)
+    monkeypatch.setattr(fx15_live.time, "sleep", lambda s: None)
+    answers = [(None, None)] * 4 + [(1.30308, 3173.80)]
+    b = type("B", (), {"closed_result": lambda self, p, t: answers.pop(0)})()
+    live = fx15_live.Live.__new__(fx15_live.Live)
+    live.b, live.user = b, None
+    live.s = {"positions": {"GBP_USD": {}}, "trades": []}
+    pos = {"arm": "GBP_USD:london", "session": "london", "side": "short", "entry_ts": 1, "risk": 1419.42}
+    live.record_close("GBP_USD", pos, "session end", exit_px=1.303)
+    t = live.s["trades"][-1]
+    assert t["pending"] and t["pnl"] == 0.0
+    live.backfill()
+    assert t["pnl"] == 3173.80 and t["r"] == 2.24 and t["exit"] == 1.30308 and "pending" not in t

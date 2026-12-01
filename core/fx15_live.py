@@ -94,20 +94,52 @@ class Live:
     def save(self):
         self.st.set(KEY, self.s)
 
+    def _result(self, pair: str, entry_ts: int, tries: int = 4):
+        """(exit price, P&L) from OANDA's closed trades. Right after a close OANDA may not list
+        the trade yet (GBP_USD 2026-12-01: queried 1 s after the close, recorded 0.00 although it
+        made +3,173.80), so ask a few times."""
+        for k in range(tries):
+            exit_px, pnl = self.b.closed_result(pair, {"opened_ts": entry_ts})
+            if pnl is not None:
+                return exit_px, pnl
+            if k < tries - 1:
+                time.sleep(2)
+        return None, None
+
+    def backfill(self):
+        """Trades recorded without a result (OANDA was late) get it filled in later."""
+        for t in self.s["trades"][-20:]:
+            if t.get("pending") or (t.get("exit") is None and not t.get("pnl")):
+                exit_px, pnl = self._result(t["pair"], t["entry_ts"], tries=1)
+                if pnl is not None:
+                    t.update(exit=exit_px, pnl=round(float(pnl), 2), r=round(float(pnl) / (t["risk"] or 1.0), 2))
+                    t.pop("pending", None)
+                    notify(f"ℹ️ 15M RESULT UPDATED · {t['pair']}: {t['r']:+.2f}R ({t['pnl']:+.2f}) - "
+                           f"OANDA reported it late", to=self.user)
+
     def record_close(self, pair: str, pos: dict, reason: str, exit_px=None, pnl=None):
         if pnl is None:
-            exit_px, pnl = self.b.closed_result(pair, {"opened_ts": pos["entry_ts"]})
+            got_px, pnl = self._result(pair, pos["entry_ts"])
+            exit_px = got_px or exit_px
         risk = pos["risk"] or 1.0
         r = round(float(pnl or 0.0) / risk, 2)
-        self.s["trades"] = (self.s["trades"] + [{**pos, "pair": pair, "exit_ts": now_ms(), "exit": exit_px,
-                                                 "pnl": round(float(pnl or 0.0), 2), "r": r, "reason": reason}])[-300:]
+        rec = {**pos, "pair": pair, "exit_ts": now_ms(), "exit": exit_px, "pnl": round(float(pnl or 0.0), 2),
+               "r": r, "reason": reason}
+        if pnl is None:
+            rec["pending"] = True          # filled in by backfill() once OANDA lists the trade
+        self.s["trades"] = (self.s["trades"] + [rec])[-300:]
         self.s["positions"].pop(pair, None)
+        if pnl is None:
+            notify(f"15M TRADE CLOSED · {pair} ({reason}) - result not reported by OANDA yet, "
+                   f"it will be filled in shortly", to=self.user)
+            return
         notify(f"{'✅' if (pnl or 0) > 0 else '🔻'} 15M TRADE CLOSED · {pair}\n{pos['side']} · "
                f"{orb_learn.SESSIONS[pos['session']]['tz'].split('/')[-1]} session\nResult: {r:+.2f}R "
                f"({float(pnl or 0):+.2f})\nReason: {reason}", to=self.user)
 
     def reconcile(self, now: int):
         """Positions closed on OANDA (stop hit) -> record; time exits -> close."""
+        self.backfill()
         open_now = self.b.positions()
         for pair, pos in list(self.s["positions"].items()):
             if pair not in open_now:
